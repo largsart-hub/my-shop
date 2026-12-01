@@ -46,6 +46,27 @@
       margin-bottom: 10px;
     }
 
+    .card-header-row.is-collapsed {
+      margin-bottom: 0;
+    }
+
+    .collapsible-trigger {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-collapse {
+      width: auto;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
     .btn-refresh {
       width: auto;
       min-height: 36px;
@@ -114,7 +135,7 @@
       background: #f8fafc;
       border: 1.5px solid #e2e8f0;
       border-radius: 12px;
-      padding: 10px 6px;
+      padding: 10px 4px;
       text-align: center;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -150,9 +171,16 @@
 
     .stat-sub {
       font-size: 11px;
-      font-weight: 600;
-      color: #475569;
+      font-weight: 700;
+      color: #334155;
       margin-top: 2px;
+    }
+
+    .stat-sub2 {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 1px;
     }
 
     .box-filter-row {
@@ -417,6 +445,14 @@
       background: #16a34a;
     }
 
+    .btn-restock {
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 13px;
+      background: #f59e0b;
+      color: #fff;
+    }
+
     .btn-del {
       width: auto;
       min-width: 42px;
@@ -425,18 +461,6 @@
       font-size: 14px;
       background: #fee2e2;
       color: #b91c1c;
-    }
-
-    .sold-label {
-      color: #64748b;
-      font-size: 13px;
-      font-weight: 600;
-      background: #f1f5f9;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 38px;
     }
 
     .badge-box {
@@ -508,7 +532,7 @@
         width: auto;
         flex-shrink: 0;
       }
-      .btn-copy, .btn-sell {
+      .btn-copy, .btn-sell, .btn-restock {
         width: auto;
       }
     }
@@ -575,9 +599,13 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
     }
 
+    #toast.error {
+      background: #b91c1c;
+    }
+
     #toast.show {
       visibility: visible;
-      animation: fadein 0.2s, fadeout 0.3s 1.7s;
+      animation: fadein 0.2s, fadeout 0.3s 1.9s;
     }
 
     @keyframes fadein {
@@ -594,91 +622,96 @@
 <body>
 
   <div class="card">
-    <h3 style="margin:0 0 10px 0; font-size:18px;">📦 เพิ่มสินค้าเข้าสต็อก</h3>
-
-    <!-- เลือกกล่องที่จะใส่เองได้ + ปุ่มเพิ่มกล่องใหม่ -->
-    <div class="box-selector-card">
-      <div class="box-selector-top">
-        <span>📦 กล่องที่จะใส่ชิ้นนี้:</span>
-        <span id="selectedBoxCountInfo">กำลังโหลด...</span>
-      </div>
-      <div class="box-selector-controls">
-        <select id="activeBoxSelect" onchange="onSelectBoxChange()"></select>
-        <button type="button" class="btn-new-box" onclick="createNewBox()">➕ กล่องใหม่</button>
-      </div>
-    </div>
-    
-    <input type="text" id="name" placeholder="ชื่อสินค้า (บังคับ) เช่น เสื้อวง / เสื้อยืด..." />
-    
-    <button type="button" class="toggle-btn" onclick="toggleExtra()">➕ ใส่รายละเอียดเพิ่ม (สำหรับ / ประเภท / ขนาด / สี / ราคา)</button>
-    
-    <div id="extraFields" class="extra-fields">
-      <div class="sticky-bar">
-        <label class="sticky-label">
-          <input type="checkbox" id="stickyToggle" checked />
-          <span>📌 จำค่าล่าสุด (สำหรับ / ประเภท / ราคา / ทุน)</span>
-        </label>
-        <button type="button" class="btn-clear-sticky" onclick="clearStickyFields()">ล้างค่า</button>
-      </div>
-
-      <div class="field-label">👤 สำหรับ (แตะเลือกหรือพิมพ์เพิ่มเองได้):</div>
-      <div class="chips" id="targetChips">
-        <button type="button" class="chip" onclick="selectTarget('ชาย', this)">ชาย</button>
-        <button type="button" class="chip" onclick="selectTarget('หญิง', this)">หญิง</button>
-        <button type="button" class="chip" onclick="selectTarget('หญิงชาย', this)">หญิงชาย</button>
-        <button type="button" class="chip" onclick="selectTarget('เด็กเล็ก', this)">เด็กเล็ก</button>
-        <button type="button" class="chip" onclick="selectTarget('เด็กโต', this)">เด็กโต</button>
-        <button type="button" class="chip" onclick="selectTarget('เด็กหญิง', this)">เด็กหญิง</button>
-        <button type="button" class="chip" onclick="selectTarget('เด็กชาย', this)">เด็กชาย</button>
-      </div>
-      <input type="text" id="target" list="targetList" placeholder="สำหรับ (เช่น ชาย, หญิงชาย, เด็กเล็ก)" autocomplete="off" />
-      <datalist id="targetList">
-        <option value="ชาย">
-        <option value="หญิง">
-        <option value="หญิงชาย">
-        <option value="เด็กเล็ก">
-        <option value="เด็กโต">
-        <option value="เด็กหญิง">
-        <option value="เด็กชาย">
-      </datalist>
-
-      <div class="extra-grid">
-        <input type="text" id="category" list="categoryList" placeholder="เลือกหรือพิมพ์ประเภท..." autocomplete="off" />
-        <datalist id="categoryList"></datalist>
-
-        <input type="text" id="size" list="sizeList" placeholder="ขนาด (เช่น อก 42 / ยาว 28)" autocomplete="off" />
-        <datalist id="sizeList">
-          <option value="S">
-          <option value="M">
-          <option value="L">
-          <option value="XL">
-          <option value="2XL">
-          <option value="Free Size">
-        </datalist>
-
-        <input type="text" id="color" list="colorList" placeholder="สี" autocomplete="off" />
-        <datalist id="colorList">
-          <option value="ดำ">
-          <option value="ขาว">
-          <option value="เทา">
-          <option value="กรมท่า">
-          <option value="น้ำเงิน">
-          <option value="แดง">
-          <option value="เขียว">
-          <option value="น้ำตาล">
-          <option value="ครีม / เบจ">
-          <option value="ลาย / มัดย้อม">
-        </datalist>
-
-        <input type="text" id="brand" placeholder="ยี่ห้อ / ป้ายคอ" />
-        <input type="number" id="price" inputmode="numeric" placeholder="ราคาขาย (บาท)" />
-        <input type="number" id="cost" inputmode="numeric" placeholder="ราคาทุน/ชิ้น (บาท)" />
-        <input type="text" id="note" placeholder="หมายเหตุ / ตำหนิ" />
-      </div>
+    <div class="card-header-row collapsible-trigger" id="addCardHeader" onclick="toggleAddCard()">
+      <h3 style="margin:0; font-size:18px;">📦 เพิ่มสินค้าเข้าสต็อก</h3>
+      <button type="button" class="btn-collapse" id="collapseAddBtn">▲ ย่อ</button>
     </div>
 
-    <button id="addBtn" onclick="addItem()">บันทึก & ออกรหัสสินค้า</button>
-    <div id="resultMsg" style="margin-top:10px; font-weight:700; color:#16a34a; text-align:center;"></div>
+    <div id="addCardBody">
+      <!-- เลือกกล่องที่จะใส่เองได้ + ปุ่มเพิ่มกล่องใหม่ -->
+      <div class="box-selector-card">
+        <div class="box-selector-top">
+          <span>📦 กล่องที่จะใส่ชิ้นนี้:</span>
+          <span id="selectedBoxCountInfo">กำลังโหลด...</span>
+        </div>
+        <div class="box-selector-controls">
+          <select id="activeBoxSelect" onchange="onSelectBoxChange()"></select>
+          <button type="button" class="btn-new-box" onclick="createNewBox()">➕ กล่องใหม่</button>
+        </div>
+      </div>
+      
+      <input type="text" id="name" placeholder="ชื่อสินค้า (บังคับ) เช่น เสื้อวง / เสื้อยืด..." />
+      
+      <button type="button" class="toggle-btn" onclick="toggleExtra()">➕ ใส่รายละเอียดเพิ่ม (สำหรับ / ประเภท / ขนาด / สี / ราคา)</button>
+      
+      <div id="extraFields" class="extra-fields">
+        <div class="sticky-bar">
+          <label class="sticky-label">
+            <input type="checkbox" id="stickyToggle" checked />
+            <span>📌 จำค่าล่าสุด (สำหรับ / ประเภท / ราคา / ทุน)</span>
+          </label>
+          <button type="button" class="btn-clear-sticky" onclick="clearStickyFields()">ล้างค่า</button>
+        </div>
+
+        <div class="field-label">👤 สำหรับ (แตะเลือกหรือพิมพ์เพิ่มเองได้):</div>
+        <div class="chips" id="targetChips">
+          <button type="button" class="chip" onclick="selectTarget('ชาย', this)">ชาย</button>
+          <button type="button" class="chip" onclick="selectTarget('หญิง', this)">หญิง</button>
+          <button type="button" class="chip" onclick="selectTarget('หญิงชาย', this)">หญิงชาย</button>
+          <button type="button" class="chip" onclick="selectTarget('เด็กเล็ก', this)">เด็กเล็ก</button>
+          <button type="button" class="chip" onclick="selectTarget('เด็กโต', this)">เด็กโต</button>
+          <button type="button" class="chip" onclick="selectTarget('เด็กหญิง', this)">เด็กหญิง</button>
+          <button type="button" class="chip" onclick="selectTarget('เด็กชาย', this)">เด็กชาย</button>
+        </div>
+        <input type="text" id="target" list="targetList" placeholder="สำหรับ (เช่น ชาย, หญิงชาย, เด็กเล็ก)" autocomplete="off" />
+        <datalist id="targetList">
+          <option value="ชาย">
+          <option value="หญิง">
+          <option value="หญิงชาย">
+          <option value="เด็กเล็ก">
+          <option value="เด็กโต">
+          <option value="เด็กหญิง">
+          <option value="เด็กชาย">
+        </datalist>
+
+        <div class="extra-grid">
+          <input type="text" id="category" list="categoryList" placeholder="เลือกหรือพิมพ์ประเภท..." autocomplete="off" />
+          <datalist id="categoryList"></datalist>
+
+          <input type="text" id="size" list="sizeList" placeholder="ขนาด (เช่น อก 42 / ยาว 28)" autocomplete="off" />
+          <datalist id="sizeList">
+            <option value="S">
+            <option value="M">
+            <option value="L">
+            <option value="XL">
+            <option value="2XL">
+            <option value="Free Size">
+          </datalist>
+
+          <input type="text" id="color" list="colorList" placeholder="สี" autocomplete="off" />
+          <datalist id="colorList">
+            <option value="ดำ">
+            <option value="ขาว">
+            <option value="เทา">
+            <option value="กรมท่า">
+            <option value="น้ำเงิน">
+            <option value="แดง">
+            <option value="เขียว">
+            <option value="น้ำตาล">
+            <option value="ครีม / เบจ">
+            <option value="ลาย / มัดย้อม">
+          </datalist>
+
+          <input type="text" id="brand" placeholder="ยี่ห้อ / ป้ายคอ" />
+          <input type="number" id="price" inputmode="numeric" placeholder="ราคาขาย (บาท)" />
+          <input type="number" id="cost" inputmode="numeric" placeholder="ราคาทุน/ชิ้น (บาท)" />
+          <input type="text" id="note" placeholder="หมายเหตุ / ตำหนิ" />
+        </div>
+      </div>
+
+      <button id="addBtn" onclick="addItem()">บันทึก & ออกรหัสสินค้า</button>
+      <div id="resultMsg" style="margin-top:10px; font-weight:700; color:#16a34a; text-align:center;"></div>
+    </div>
   </div>
 
   <div class="card">
@@ -692,16 +725,19 @@
         <div class="stat-label">ทั้งหมด</div>
         <div class="stat-num num-total" id="countTotal">0</div>
         <div class="stat-sub" id="valTotal">0฿</div>
+        <div class="stat-sub2" id="subTotal">ทุน 0฿</div>
       </div>
       <div class="stat-box" id="filter-sold" onclick="setStatusFilter('sold')">
         <div class="stat-label">ขายแล้ว</div>
         <div class="stat-num num-sold" id="countSold">0</div>
         <div class="stat-sub" id="valSold">0฿</div>
+        <div class="stat-sub2" id="subSold">กำไร 0฿</div>
       </div>
       <div class="stat-box" id="filter-remain" onclick="setStatusFilter('remain')">
         <div class="stat-label">เหลือ</div>
         <div class="stat-num num-remain" id="countRemain">0</div>
         <div class="stat-sub" id="valRemain">0฿</div>
+        <div class="stat-sub2" id="subRemain">ทุน 0฿</div>
       </div>
     </div>
 
@@ -799,8 +835,9 @@
     let stockData = [];
     let currentFilter = 'all'; // 'all' | 'sold' | 'remain'
     let currentBoxFilter = 'ALL';
-    let manualBoxes = []; // เก็บกล่องใหม่ที่ผู้ใช้กดสร้างเพิ่มเอง
-    let selectedBoxForNew = ''; // กล่องที่เลือกใช้งานอยู่ปัจจุบัน
+    let manualBoxes = [];
+    let selectedBoxForNew = '';
+    let toastTimer = null;
 
     const CATEGORIES = [
       'เสื้อยืด',
@@ -823,6 +860,37 @@
       'กระโปรง / เดรส',
       'หมวก / กระเป๋า / แอคเซสเซอรี่'
     ];
+
+    function applyAddCardCollapseState(collapsed) {
+      const body = document.getElementById('addCardBody');
+      const header = document.getElementById('addCardHeader');
+      const btn = document.getElementById('collapseAddBtn');
+      if (collapsed) {
+        body.style.display = 'none';
+        header.classList.add('is-collapsed');
+        btn.innerText = '▼ กางออก';
+      } else {
+        body.style.display = 'block';
+        header.classList.remove('is-collapsed');
+        btn.innerText = '▲ ย่อ';
+      }
+    }
+
+    function toggleAddCard() {
+      const body = document.getElementById('addCardBody');
+      const willCollapse = body.style.display !== 'none';
+      applyAddCardCollapseState(willCollapse);
+      try {
+        localStorage.setItem('stock_add_card_collapsed', willCollapse ? '1' : '0');
+      } catch (e) {}
+    }
+
+    function initAddCardCollapseState() {
+      try {
+        const saved = localStorage.getItem('stock_add_card_collapsed');
+        if (saved === '1') applyAddCardCollapseState(true);
+      } catch (e) {}
+    }
 
     function initCategoryList() {
       const dl = document.getElementById('categoryList');
@@ -909,7 +977,7 @@
 
     function updateSelectedBoxInfo() {
       const counts = getBoxItemCounts(selectedBoxForNew);
-      document.getElementById('selectedBoxCountInfo').innerText = `ในกล่องนี้มี ${counts.remain} ชิ้น`;
+      document.getElementById('selectedBoxCountInfo').innerText = `เหลือ ${counts.remain} ชิ้น`;
     }
 
     function onSelectBoxChange() {
@@ -952,17 +1020,28 @@
       const soldItems = stockData.filter(item => item.status === 'ขายแล้ว');
       const remainItems = stockData.filter(item => item.status !== 'ขายแล้ว');
 
-      const sumAll = stockData.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
-      const sumSold = soldItems.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
-      const sumRemain = remainItems.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+      const sumAllPrice = stockData.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+      const sumAllCost = stockData.reduce((acc, item) => acc + (Number(item.cost) || 0), 0);
+
+      const sumSoldPrice = soldItems.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+      const sumSoldCost = soldItems.reduce((acc, item) => acc + (Number(item.cost) || 0), 0);
+      const soldProfit = sumSoldPrice - sumSoldCost;
+
+      const sumRemainPrice = remainItems.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+      const sumRemainCost = remainItems.reduce((acc, item) => acc + (Number(item.cost) || 0), 0);
 
       document.getElementById('countTotal').innerText = total;
       document.getElementById('countSold').innerText = soldItems.length;
       document.getElementById('countRemain').innerText = remainItems.length;
 
-      document.getElementById('valTotal').innerText = formatMoney(sumAll);
-      document.getElementById('valSold').innerText = formatMoney(sumSold);
-      document.getElementById('valRemain').innerText = formatMoney(sumRemain);
+      document.getElementById('valTotal').innerText = formatMoney(sumAllPrice);
+      document.getElementById('subTotal').innerText = `ทุน ${formatMoney(sumAllCost)}`;
+
+      document.getElementById('valSold').innerText = formatMoney(sumSoldPrice);
+      document.getElementById('subSold').innerText = `กำไร ${formatMoney(soldProfit)}`;
+
+      document.getElementById('valRemain').innerText = formatMoney(sumRemainPrice);
+      document.getElementById('subRemain').innerText = `ทุน ${formatMoney(sumRemainCost)}`;
     }
 
     function renderBoxFilters() {
@@ -1012,11 +1091,14 @@
       box.style.display = box.style.display === 'block' ? 'none' : 'block';
     }
 
-    function showToast(msg) {
+    function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
       toast.innerText = msg;
-      toast.className = 'show';
-      setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 2000);
+      toast.className = isError ? 'show error' : 'show';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.className = '';
+      }, 2200);
     }
 
     async function loadData(showNotice = false) {
@@ -1028,7 +1110,8 @@
         refreshAllViews();
         if (showNotice) showToast('🔄 ซิงก์ข้อมูลล่าสุดแล้ว');
       } catch (err) {
-        document.getElementById('list').innerText = 'โหลดข้อมูลไม่สำเร็จ เช็กการเชื่อมต่อหรือ Deploy อีกครั้งครับ';
+        document.getElementById('list').innerText = 'โหลดข้อมูลไม่สำเร็จ เช็กการเชื่อมต่อหรือกดรีเฟรชอีกครั้งครับ';
+        if (showNotice) showToast('⚠️ เชื่อมต่อไม่สำเร็จ ลองกดรีเฟรชใหม่', true);
       } finally {
         if (rBtn) rBtn.disabled = false;
       }
@@ -1036,7 +1119,11 @@
 
     async function addItem() {
       const name = document.getElementById('name').value.trim();
-      if (!name) return alert('กรุณาใส่ชื่อสินค้าก่อนครับ');
+      if (!name) {
+        showToast('⚠️ กรุณาใส่ชื่อสินค้าก่อนครับ', true);
+        document.getElementById('name').focus();
+        return;
+      }
 
       const btn = document.getElementById('addBtn');
       btn.disabled = true;
@@ -1081,7 +1168,7 @@
           await loadData(false);
         }
       } catch (err) {
-        alert('บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้งครับ');
+        showToast('⚠️ บันทึกไม่สำเร็จ เช็กเน็ตแล้วกดบันทึกใหม่', true);
       } finally {
         btn.disabled = false;
         btn.innerText = 'บันทึก & ออกรหัสสินค้า';
@@ -1121,7 +1208,10 @@
 
     async function saveEdit() {
       const name = document.getElementById('editName').value.trim();
-      if (!name) return alert('กรุณาใส่ชื่อสินค้าครับ');
+      if (!name) {
+        showToast('⚠️ กรุณาใส่ชื่อสินค้าครับ', true);
+        return;
+      }
 
       const btn = document.getElementById('saveEditBtn');
       btn.disabled = true;
@@ -1176,7 +1266,7 @@
         });
         await loadData(false);
       } catch (err) {
-        showToast('⚠️ ส่งข้อมูลไม่ครบ กดรีเฟรชเพื่อตรวจเช็ก');
+        showToast('⚠️ ส่งข้อมูลไม่ครบ กดรีเฟรชเพื่อตรวจเช็ก', true);
       } finally {
         btn.disabled = false;
         btn.innerText = '💾 บันทึก';
@@ -1198,7 +1288,7 @@
       } catch (err) {
         stockData = previousData;
         refreshAllViews();
-        alert('ลบไม่สำเร็จ กรุณาลองใหม่อีกครั้งครับ');
+        showToast('⚠️ ลบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', true);
       }
     }
 
@@ -1274,7 +1364,46 @@
       } catch (err) {
         stockData = previousData;
         refreshAllViews();
-        alert('อัปเดตสถานะไม่สำเร็จ กรุณาลองใหม่อีกครั้งครับ');
+        showToast('⚠️ อัปเดตสถานะไม่สำเร็จ ลองใหม่อีกครั้ง', true);
+      }
+    }
+
+    async function markRestock(row) {
+      const targetItem = stockData.find(x => x.row === row);
+      if (!targetItem) return;
+      if (!confirm(`คืนสถานะ [${targetItem.code}] กลับเป็น "พร้อมขาย"?`)) return;
+
+      const previousData = stockData.map(x => ({ ...x }));
+      targetItem.status = 'พร้อมขาย';
+      refreshAllViews();
+      showToast(`↩️ คืนสต็อก ${targetItem.code} เป็นพร้อมขายแล้ว`);
+
+      const payload = {
+        action: 'update',
+        row: Number(targetItem.row),
+        name: targetItem.name,
+        location: normalizeBoxCode(targetItem.location, targetItem.row),
+        status: 'พร้อมขาย',
+        target: targetItem.target || '',
+        category: targetItem.category || '',
+        color: targetItem.color || '',
+        size: targetItem.size || '',
+        brand: targetItem.brand || '',
+        price: targetItem.price || '',
+        cost: targetItem.cost || '',
+        note: targetItem.note || ''
+      };
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        await loadData(false);
+      } catch (err) {
+        stockData = previousData;
+        refreshAllViews();
+        showToast('⚠️ คืนสถานะไม่สำเร็จ กรุณาลองใหม่', true);
       }
     }
 
@@ -1343,7 +1472,9 @@
               ${!isSold ? `
                 <button class="btn-copy" onclick="copyPost(${item.row})">📋 โพสต์</button>
                 <button class="btn-sell" onclick="markSold(${item.row})">ขายแล้ว</button>
-              ` : `<span class="sold-label">ขายแล้ว</span>`}
+              ` : `
+                <button class="btn-restock" onclick="markRestock(${item.row})">↩️ คืนสต็อก</button>
+              `}
               <button class="btn-del" title="ลบรายการ" onclick="deleteItem(${item.row}, '${item.code}', '${safeName}')">🗑️</button>
             </div>
           </div>
@@ -1351,6 +1482,7 @@
       }).join('');
     }
 
+    initAddCardCollapseState();
     initCategoryList();
     updateBoxSelectorUI();
     loadData(false);
