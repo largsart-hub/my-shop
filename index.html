@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>ระบบสต็อกกล่อง (50 ตัว/กล่อง)</title>
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(12px + var(--safe-left));
+      background: #f0f2f5;
+      color: #1e293b;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .card {
+      background: #fff;
+      padding: 15px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .box-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ฟอนต์ 16px ป้องกัน iOS Safari ซูมหน้าจออัตโนมัติตอนโฟกัส */
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-family: inherit;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #fff;
+      color: #0f172a;
+      touch-action: manipulation;
+    }
+
+    input:focus, select:focus {
+      border-color: #2563eb;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-2 > input,
+    .grid-2 > div > input,
+    .grid-2 > div > select {
+      margin-bottom: 0;
+    }
+
+    .extra-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .span-2 {
+      grid-column: span 2;
+    }
+
+    button {
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+
+    button:disabled {
+      background: #94a3b8;
+      transform: none;
+    }
+
+    .toggle-btn {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 14px;
+      min-height: 42px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+
+    .extra-fields {
+      display: none;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 5px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      width: auto;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .chip:hover, .chip.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    /* รายการสินค้าแบบเหมาะกับจอมือถือ */
+    .item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 4px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .item:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .item-info {
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 8px;
+    }
+
+    .item-info:active {
+      background: #f1f5f9;
+    }
+
+    .item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code {
+      font-weight: 800;
+      color: #2563eb;
+      font-size: 16px;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .meta {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .sold {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn-group.is-sold-row {
+      grid-template-columns: 1fr auto;
+    }
+
+    .btn-copy {
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 13px;
+      background: #0f172a;
+    }
+
+    .btn-sell {
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 13px;
+      background: #16a34a;
+    }
+
+    .btn-del {
+      width: auto;
+      min-width: 42px;
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 14px;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .sold-label {
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 600;
+      background: #f1f5f9;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+    }
+
+    .badge-box {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-target {
+      background: #ede9fe;
+      color: #5b21b6;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-sold {
+      background: #e2e8f0;
+      color: #475569;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Modal สำหรับมือถือและ iPhone XR */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 100;
+      justify-content: center;
+      align-items: flex-end;
+      padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(92dvh - var(--safe-top));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 18px 18px 0 0;
+      padding: 16px 16px calc(18px + var(--safe-bottom)) 16px;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-box {
+        border-radius: 16px;
+        padding: 18px;
+        max-height: 90dvh;
+      }
+      .item {
+        flex-direction: row;
+        align-items: center;
+      }
+      .btn-group {
+        display: flex;
+        width: auto;
+        flex-shrink: 0;
+      }
+      .btn-copy, .btn-sell {
+        width: auto;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: -16px;
+      background: #fff;
+      z-index: 2;
+      padding-top: 2px;
+    }
+
+    .modal-close {
+      width: auto;
+      min-height: 38px;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 6px 12px;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-cancel {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-modal-del {
+      background: #dc2626;
+      color: #fff;
+      width: auto;
+      min-width: 56px;
+      padding: 11px 12px;
+    }
+
+    #toast {
+      visibility: hidden;
+      min-width: 240px;
+      max-width: calc(100vw - 32px);
+      background: #0f172a;
+      color: #fff;
+      text-align: center;
+      border-radius: 10px;
+      padding: 12px 16px;
+      position: fixed;
+      z-index: 200;
+      left: 50%;
+      bottom: calc(18px + var(--safe-bottom));
+      transform: translateX(-50%);
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    #toast.show {
+      visibility: visible;
+      animation: fadein 0.2s, fadeout 0.3s 1.7s;
+    }
+
+    @keyframes fadein {
+      from { transform: translate(-50%, 10px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    @keyframes fadeout {
+      from { transform: translate(-50%, 0); opacity: 1; }
+      to { transform: translate(-50%, 10px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h3 style="margin:0 0 10px 0; font-size:18px;">📦 เพิ่มสินค้าเข้าสต็อก</h3>
+
+    <div class="box-banner" id="boxStatus">
+      <span>กำลังเช็กกล่องปัจจุบัน...</span>
+    </div>
+    
+    <input type="text" id="name" placeholder="ชื่อสินค้า (บังคับ) เช่น เสื้อวง / เสื้อยืด..." />
+    
+    <button type="button" class="toggle-btn" onclick="toggleExtra()">➕ ใส่รายละเอียดเพิ่ม (สำหรับ / ประเภท / ขนาด / สี / ราคา)</button>
+    
+    <div id="extraFields" class="extra-fields">
+      <div class="field-label">👤 สำหรับ (แตะเลือกหรือพิมพ์เพิ่มเองได้):</div>
+      <div class="chips" id="targetChips">
+        <button type="button" class="chip" onclick="selectTarget('ชาย', this)">ชาย</button>
+        <button type="button" class="chip" onclick="selectTarget('หญิง', this)">หญิง</button>
+        <button type="button" class="chip" onclick="selectTarget('หญิงชาย', this)">หญิงชาย</button>
+        <button type="button" class="chip" onclick="selectTarget('เด็กเล็ก', this)">เด็กเล็ก</button>
+        <button type="button" class="chip" onclick="selectTarget('เด็กโต', this)">เด็กโต</button>
+        <button type="button" class="chip" onclick="selectTarget('เด็กหญิง', this)">เด็กหญิง</button>
+        <button type="button" class="chip" onclick="selectTarget('เด็กชาย', this)">เด็กชาย</button>
+      </div>
+      <input type="text" id="target" list="targetList" placeholder="สำหรับ (เช่น ชาย, หญิงชาย, เด็กเล็ก)" autocomplete="off" />
+      <datalist id="targetList">
+        <option value="ชาย">
+        <option value="หญิง">
+        <option value="หญิงชาย">
+        <option value="เด็กเล็ก">
+        <option value="เด็กโต">
+        <option value="เด็กหญิง">
+        <option value="เด็กชาย">
+      </datalist>
+
+      <div class="extra-grid">
+        <input type="text" id="category" list="categoryList" placeholder="เลือกหรือพิมพ์ประเภท..." autocomplete="off" />
+        <datalist id="categoryList"></datalist>
+
+        <input type="text" id="size" list="sizeList" placeholder="ขนาด (เช่น อก 42 / ยาว 28)" autocomplete="off" />
+        <datalist id="sizeList">
+          <option value="S">
+          <option value="M">
+          <option value="L">
+          <option value="XL">
+          <option value="2XL">
+          <option value="Free Size">
+        </datalist>
+
+        <input type="text" id="color" list="colorList" placeholder="สี" autocomplete="off" />
+        <datalist id="colorList">
+          <option value="ดำ">
+          <option value="ขาว">
+          <option value="เทา">
+          <option value="กรมท่า">
+          <option value="น้ำเงิน">
+          <option value="แดง">
+          <option value="เขียว">
+          <option value="น้ำตาล">
+          <option value="ครีม / เบจ">
+          <option value="ลาย / มัดย้อม">
+        </datalist>
+
+        <input type="text" id="brand" placeholder="ยี่ห้อ / ป้ายคอ" />
+        <input type="number" id="price" inputmode="numeric" placeholder="ราคาขาย (บาท)" />
+        <input type="number" id="cost" inputmode="numeric" placeholder="ราคาทุน/ชิ้น (บาท)" />
+        <input type="text" id="note" placeholder="หมายเหตุ / ตำหนิ" />
+      </div>
+    </div>
+
+    <button id="addBtn" onclick="addItem()">บันทึก & ออกรหัสสินค้า</button>
+    <div id="resultMsg" style="margin-top:10px; font-weight:700; color:#16a34a; text-align:center;"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 4px 0; font-size:18px;">🔍 ค้นหารายการ</h3>
+    <div style="font-size:12px; color:#64748b; margin-bottom:10px;">💡 แตะที่ชื่อหรือรหัสสินค้าเพื่อดูรายละเอียดและแก้ไขข้อมูลได้</div>
+    <input type="text" id="searchInput" oninput="renderList()" placeholder="พิมพ์รหัส (A-001), ชื่อ, ชาย, เด็กเล็ก หรือ BOX-01..." />
+    <div id="list">กำลังโหลดรายการ...</div>
+  </div>
+
+  <!-- Modal ดูและแก้ไขรายละเอียดสินค้า -->
+  <div id="editModal" class="modal-backdrop" onclick="backdropClose(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0; font-size:17px;">✏️ รายละเอียด & แก้ไข <span id="editCodeTitle" style="color:#2563eb;"></span></h3>
+        <button type="button" class="modal-close" onclick="closeEditModal()">✕ ปิด</button>
+      </div>
+
+      <input type="hidden" id="editRow" />
+
+      <div class="field-label">ชื่อสินค้า</div>
+      <input type="text" id="editName" placeholder="ชื่อสินค้า" />
+
+      <div class="grid-2">
+        <div>
+          <div class="field-label">โลเคชั่น (รหัสกล่อง)</div>
+          <input type="text" id="editLocation" list="locationList" placeholder="เช่น BOX-01" />
+          <datalist id="locationList">
+            <option value="BOX-01">
+            <option value="BOX-02">
+            <option value="BOX-03">
+            <option value="BOX-04">
+          </datalist>
+        </div>
+
+        <div>
+          <div class="field-label">สถานะ</div>
+          <select id="editStatus">
+            <option value="พร้อมขาย">พร้อมขาย</option>
+            <option value="ขายแล้ว">ขายแล้ว</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="field-label">สำหรับ</div>
+          <input type="text" id="editTarget" list="targetList" placeholder="ชาย / หญิง / เด็กเล็ก..." />
+        </div>
+
+        <div>
+          <div class="field-label">ประเภท</div>
+          <input type="text" id="editCategory" list="categoryList" placeholder="ประเภท" />
+        </div>
+
+        <div>
+          <div class="field-label">สี</div>
+          <input type="text" id="editColor" list="colorList" placeholder="สี" />
+        </div>
+
+        <div>
+          <div class="field-label">ขนาด</div>
+          <input type="text" id="editSize" list="sizeList" placeholder="ขนาด" />
+        </div>
+
+        <div>
+          <div class="field-label">ยี่ห้อ / ป้ายคอ</div>
+          <input type="text" id="editBrand" placeholder="ยี่ห้อ" />
+        </div>
+
+        <div>
+          <div class="field-label">ราคาขาย (บาท)</div>
+          <input type="number" id="editPrice" inputmode="numeric" placeholder="ราคาขาย" />
+        </div>
+
+        <div>
+          <div class="field-label">ราคาทุน/ชิ้น (บาท)</div>
+          <input type="number" id="editCost" inputmode="numeric" placeholder="ราคาทุน" />
+        </div>
+
+        <div>
+          <div class="field-label">หมายเหตุ / ตำหนิ</div>
+          <input type="text" id="editNote" placeholder="หมายเหตุ" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-del" id="modalDelBtn" onclick="deleteFromModal()">🗑️</button>
+        <button type="button" class="btn-cancel" onclick="closeEditModal()">ยกเลิก</button>
+        <button type="button" id="saveEditBtn" onclick="saveEdit()">💾 บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">📋 คัดลอกคำโพสต์แล้ว!</div>
+
+  <script>
+    // ⚠️ วาง Web App URL ของ Google Apps Script ที่นี่
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzIZJrHzlsvDj9ibUlMmgAKz0M8X9SflcNI1_niMPCDRTYWNb0UfkfiCtiFK_2hrtvD/exec';
+    const BOX_CAPACITY = 50;
+    let stockData = [];
+
+    const CATEGORIES = [
+      'เสื้อยืด',
+      'เสื้อวง',
+      'เสื้อวินเทจ',
+      'เสื้อสตรีท',
+      'เสื้อเชิ้ต',
+      'เสื้อเชิ้ตทำงาน (Workwear)',
+      'เสื้อโปโล',
+      'เสื้อฮู้ด (Hoodie)',
+      'เสื้อสเวตเตอร์ (Sweatshirt)',
+      'เสื้อแจ็คเก็ต / เสื้อคลุม',
+      'เสื้อกันหนาว',
+      'เสื้อกล้าม / เสื้อครอป',
+      'เสื้อกีฬา / เสื้อบอล',
+      'กางเกงยีนส์',
+      'กางเกงขาสั้น',
+      'กางเกงขายาว / สแล็ค',
+      'กางเกงคาร์โก้ / กางเกงช่าง',
+      'กระโปรง / เดรส',
+      'หมวก / กระเป๋า / แอคเซสเซอรี่'
+    ];
+
+    function initCategoryList() {
+      const dl = document.getElementById('categoryList');
+      dl.innerHTML = CATEGORIES.map(cat => `<option value="${cat}">`).join('');
+    }
+
+    function selectTarget(val, btnEl) {
+      const input = document.getElementById('target');
+      const isAlreadySelected = input.value === val;
+      document.querySelectorAll('#targetChips .chip').forEach(c => c.classList.remove('active'));
+      if (isAlreadySelected) {
+        input.value = '';
+      } else {
+        input.value = val;
+        if (btnEl) btnEl.classList.add('active');
+      }
+    }
+
+    function updateBoxBanner() {
+      const nextIndex = stockData.length + 1;
+      const boxNum = Math.ceil(nextIndex / BOX_CAPACITY);
+      const boxCode = 'BOX-' + String(boxNum).padStart(2, '0');
+      const countInBox = ((nextIndex - 1) % BOX_CAPACITY) + 1;
+
+      document.getElementById('boxStatus').innerHTML = `
+        <span>📦 กล่องถัดไป: <u>${boxCode}</u></span>
+        <span>ชิ้นที่ ${countInBox} / ${BOX_CAPACITY}</span>
+      `;
+    }
+
+    function toggleExtra() {
+      const box = document.getElementById('extraFields');
+      box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.className = 'show';
+      setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 2000);
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(API_URL);
+        stockData = await res.json();
+        updateBoxBanner();
+        renderList();
+      } catch (err) {
+        document.getElementById('list').innerText = 'โหลดข้อมูลไม่สำเร็จ เช็ก API_URL อีกครั้งครับ';
+      }
+    }
+
+    async function addItem() {
+      const name = document.getElementById('name').value.trim();
+      if (!name) return alert('กรุณาใส่ชื่อสินค้าก่อนครับ');
+
+      const btn = document.getElementById('addBtn');
+      btn.disabled = true;
+      btn.innerText = 'กำลังบันทึก...';
+
+      const payload = {
+        action: 'add',
+        name: name,
+        target: document.getElementById('target').value.trim(),
+        category: document.getElementById('category').value.trim(),
+        size: document.getElementById('size').value.trim(),
+        color: document.getElementById('color').value.trim(),
+        brand: document.getElementById('brand').value.trim(),
+        price: document.getElementById('price').value.trim(),
+        cost: document.getElementById('cost').value.trim(),
+        note: document.getElementById('note').value.trim()
+      };
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+
+      if (result.success) {
+        document.getElementById('resultMsg').innerText = `✅ รหัส ${result.code} • เก็บที่ ${result.box}`;
+        ['name','target','category','size','color','brand','price','cost','note'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        document.querySelectorAll('#targetChips .chip').forEach(c => c.classList.remove('active'));
+        await loadData();
+      }
+      btn.disabled = false;
+      btn.innerText = 'บันทึก & ออกรหัสสินค้า';
+    }
+
+    function openEditModal(row) {
+      const item = stockData.find(x => x.row === row);
+      if (!item) return;
+
+      document.getElementById('editRow').value = item.row;
+      document.getElementById('editCodeTitle').innerText = `[${item.code}]`;
+      document.getElementById('editName').value = item.name || '';
+      document.getElementById('editLocation').value = item.location || getFallbackBox(item.row);
+      document.getElementById('editStatus').value = item.status || 'พร้อมขาย';
+      document.getElementById('editTarget').value = item.target || '';
+      document.getElementById('editCategory').value = item.category || '';
+      document.getElementById('editColor').value = item.color || '';
+      document.getElementById('editSize').value = item.size || '';
+      document.getElementById('editBrand').value = item.brand || '';
+      document.getElementById('editPrice').value = item.price || '';
+      document.getElementById('editCost').value = item.cost || '';
+      document.getElementById('editNote').value = item.note || '';
+
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('open');
+    }
+
+    function backdropClose(event) {
+      if (event.target.id === 'editModal') {
+        closeEditModal();
+      }
+    }
+
+    async function saveEdit() {
+      const name = document.getElementById('editName').value.trim();
+      if (!name) return alert('กรุณาใส่ชื่อสินค้าครับ');
+
+      const btn = document.getElementById('saveEditBtn');
+      btn.disabled = true;
+      btn.innerText = 'กำลังบันทึก...';
+
+      const payload = {
+        action: 'update',
+        row: Number(document.getElementById('editRow').value),
+        name: name,
+        location: document.getElementById('editLocation').value.trim(),
+        status: document.getElementById('editStatus').value,
+        target: document.getElementById('editTarget').value.trim(),
+        category: document.getElementById('editCategory').value.trim(),
+        color: document.getElementById('editColor').value.trim(),
+        size: document.getElementById('editSize').value.trim(),
+        brand: document.getElementById('editBrand').value.trim(),
+        price: document.getElementById('editPrice').value.trim(),
+        cost: document.getElementById('editCost').value.trim(),
+        note: document.getElementById('editNote').value.trim()
+      };
+
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+
+      btn.disabled = false;
+      btn.innerText = '💾 บันทึก';
+      closeEditModal();
+      showToast('💾 บันทึกการแก้ไขเรียบร้อยแล้ว');
+      await loadData();
+    }
+
+    async function deleteItem(row, code, name) {
+      if (!confirm(`ยืนยันลบรายการ [${code}] ${name || ''} ออกจากสต็อก?`)) return;
+
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'delete', row: Number(row) })
+      });
+
+      showToast(`🗑️ ลบรายการ ${code} แล้ว`);
+      await loadData();
+    }
+
+    async function deleteFromModal() {
+      const row = Number(document.getElementById('editRow').value);
+      const code = document.getElementById('editCodeTitle').innerText.replace(/[\[\]]/g, '');
+      const name = document.getElementById('editName').value.trim();
+      if (!confirm(`ยืนยันลบรายการ [${code}] ${name} ออกจากสต็อก?`)) return;
+
+      const delBtn = document.getElementById('modalDelBtn');
+      delBtn.disabled = true;
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'delete', row: row })
+      });
+      delBtn.disabled = false;
+      closeEditModal();
+      showToast(`🗑️ ลบรายการ ${code} แล้ว`);
+      await loadData();
+    }
+
+    function copyPost(row) {
+      const item = stockData.find(x => x.row === row);
+      if (!item) return;
+
+      let lines = [];
+      lines.push(`🔥 [${item.code}] ${item.name}`);
+
+      let lineMeta = [];
+      if (item.target) lineMeta.push(`👤 สำหรับ: ${item.target}`);
+      if (item.brand) lineMeta.push(`🏷️ แบรนด์: ${item.brand}`);
+      if (item.category) lineMeta.push(`ประเภท: ${item.category}`);
+      if (lineMeta.length > 0) lines.push(lineMeta.join(' | '));
+
+      let lineSpec = [];
+      if (item.color) lineSpec.push(`🎨 สี: ${item.color}`);
+      if (item.size) lineSpec.push(`📏 ขนาด: ${item.size}`);
+      if (lineSpec.length > 0) lines.push(lineSpec.join(' | '));
+
+      if (item.note) lines.push(`📝 รายละเอียด: ${item.note}`);
+      if (item.price) lines.push(`💰 ราคา: ${item.price}.-`);
+      lines.push(`📩 สนใจทักแชท / แจ้งรหัส ${item.code} ได้เลยครับ`);
+
+      const caption = lines.join('\n');
+
+      navigator.clipboard.writeText(caption).then(() => {
+        showToast(`📋 ก๊อปปี้โพสต์รหัส ${item.code} แล้ว!`);
+      }).catch(() => {
+        const temp = document.createElement('textarea');
+        temp.value = caption;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(`📋 ก๊อปปี้โพสต์รหัส ${item.code} แล้ว!`);
+      });
+    }
+
+    async function markSold(row) {
+      if (!confirm('ยืนยันเปลี่ยนสถานะเป็น "ขายแล้ว"?')) return;
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'sell', row: row })
+      });
+      loadData();
+    }
+
+    function getFallbackBox(row) {
+      const itemIndex = Math.max(1, Number(row) - 1);
+      return 'BOX-' + String(Math.ceil(itemIndex / BOX_CAPACITY)).padStart(2, '0');
+    }
+
+    function renderBadge(loc, row) {
+      const boxCode = String(loc || '').trim() || getFallbackBox(row);
+      return `<span class="badge-box">📦 ${boxCode}</span>`;
+    }
+
+    function renderList() {
+      const kw = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = stockData.filter(item => 
+        String(item.code).toLowerCase().includes(kw) || 
+        String(item.name).toLowerCase().includes(kw) ||
+        String(item.location).toLowerCase().includes(kw) ||
+        String(item.category).toLowerCase().includes(kw) ||
+        String(item.target).toLowerCase().includes(kw)
+      ).reverse();
+
+      if (filtered.length === 0) {
+        document.getElementById('list').innerHTML = '<div style="color:#888; text-align:center; padding:12px;">ไม่พบรายการสินค้า</div>';
+        return;
+      }
+
+      document.getElementById('list').innerHTML = filtered.map(item => {
+        const safeName = String(item.name || '').replace(/'/g, "\\'");
+        const isSold = item.status === 'ขายแล้ว';
+        return `
+          <div class="item">
+            <div class="item-info" onclick="openEditModal(${item.row})">
+              <div class="item-top">
+                <span class="code">${item.code}</span> 
+                ${renderBadge(item.location, item.row)}
+                ${item.target ? `<span class="badge-target">👤 ${item.target}</span>` : ''}
+                ${isSold ? `<span class="badge-sold">ขายแล้ว</span>` : ''}
+                <span class="item-title ${isSold ? 'sold' : ''}">${item.name}</span>
+              </div>
+              <div class="meta">
+                ${[item.category, item.size, item.color, item.brand, item.price ? item.price + '฿' : '', item.note].filter(Boolean).join(' • ')}
+              </div>
+            </div>
+            <div class="btn-group ${isSold ? 'is-sold-row' : ''}">
+              ${!isSold ? `
+                <button class="btn-copy" onclick="copyPost(${item.row})">📋 โพสต์</button>
+                <button class="btn-sell" onclick="markSold(${item.row})">ขายแล้ว</button>
+              ` : `<span class="sold-label">ขายแล้ว</span>`}
+              <button class="btn-del" title="ลบรายการ" onclick="deleteItem(${item.row}, '${item.code}', '${safeName}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    initCategoryList();
+    loadData();
+  </script>
+</body>
+</html>
