@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>ระบบสต็อกกล่อง (50 ตัว/กล่อง)</title>
+  <title>ระบบสต็อกกล่อง & คลังสินค้า</title>
   <style>
     :root {
       --safe-top: env(safe-area-inset-top, 0px);
@@ -38,22 +38,148 @@
       margin-bottom: 12px;
     }
 
-    .box-banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 12px;
+    .card-header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      margin-bottom: 10px;
     }
 
-    /* ฟอนต์ 16px ป้องกัน iOS Safari ซูมหน้าจออัตโนมัติตอนโฟกัส */
+    .btn-refresh {
+      width: auto;
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 13px;
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+    }
+
+    /* แถบเลือกกล่องที่จะใส่ & เพิ่มกล่องใหม่ */
+    .box-selector-card {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .box-selector-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .box-selector-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .box-selector-controls select {
+      margin-bottom: 0;
+      min-height: 42px;
+      font-weight: 700;
+      color: #1e3a8a;
+      border-color: #93c5fd;
+      background: #fff;
+    }
+
+    .btn-new-box {
+      width: auto;
+      min-height: 42px;
+      padding: 8px 13px;
+      font-size: 13px;
+      background: #1d4ed8;
+      color: #fff;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .stat-box:active {
+      transform: scale(0.98);
+    }
+
+    .stat-box.active-filter {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .num-total { color: #0f172a; }
+    .num-sold { color: #dc2626; }
+    .num-remain { color: #16a34a; }
+
+    .stat-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .box-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .box-pill {
+      width: auto;
+      min-height: 34px;
+      padding: 5px 11px;
+      font-size: 12px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .box-pill.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
     input, select {
       width: 100%;
       min-height: 44px;
@@ -93,8 +219,45 @@
       margin-bottom: 10px;
     }
 
-    .span-2 {
-      grid-column: span 2;
+    .sticky-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .sticky-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .sticky-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      margin: 0;
+      accent-color: #2563eb;
+    }
+
+    .btn-clear-sticky {
+      width: auto;
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 12px;
+      background: #e2e8f0;
+      color: #475569;
+      border-radius: 7px;
     }
 
     button {
@@ -174,7 +337,6 @@
       border-color: #2563eb;
     }
 
-    /* รายการสินค้าแบบเหมาะกับจอมือถือ */
     .item {
       display: flex;
       flex-direction: column;
@@ -304,7 +466,6 @@
       font-weight: 700;
     }
 
-    /* Modal สำหรับมือถือและ iPhone XR */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -312,8 +473,8 @@
       background: rgba(15, 23, 42, 0.58);
       z-index: 100;
       justify-content: center;
-      align-items: flex-end;
-      padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+      align-items: center;
+      padding: calc(16px + var(--safe-top)) calc(14px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(14px + var(--safe-left));
     }
 
     .modal-backdrop.open {
@@ -323,25 +484,20 @@
     .modal-box {
       background: #fff;
       width: 100%;
-      max-width: 560px;
-      max-height: calc(92dvh - var(--safe-top));
+      max-width: 540px;
+      max-height: calc(86dvh - var(--safe-top) - var(--safe-bottom));
       overflow-y: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      border-radius: 18px 18px 0 0;
-      padding: 16px 16px calc(18px + var(--safe-bottom)) 16px;
-      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.22);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
     }
 
     @media (min-width: 600px) {
-      .modal-backdrop {
-        align-items: center;
-        padding: 16px;
-      }
       .modal-box {
-        border-radius: 16px;
         padding: 18px;
-        max-height: 90dvh;
+        max-height: 88dvh;
       }
       .item {
         flex-direction: row;
@@ -440,8 +596,16 @@
   <div class="card">
     <h3 style="margin:0 0 10px 0; font-size:18px;">📦 เพิ่มสินค้าเข้าสต็อก</h3>
 
-    <div class="box-banner" id="boxStatus">
-      <span>กำลังเช็กกล่องปัจจุบัน...</span>
+    <!-- เลือกกล่องที่จะใส่เองได้ + ปุ่มเพิ่มกล่องใหม่ -->
+    <div class="box-selector-card">
+      <div class="box-selector-top">
+        <span>📦 กล่องที่จะใส่ชิ้นนี้:</span>
+        <span id="selectedBoxCountInfo">กำลังโหลด...</span>
+      </div>
+      <div class="box-selector-controls">
+        <select id="activeBoxSelect" onchange="onSelectBoxChange()"></select>
+        <button type="button" class="btn-new-box" onclick="createNewBox()">➕ กล่องใหม่</button>
+      </div>
     </div>
     
     <input type="text" id="name" placeholder="ชื่อสินค้า (บังคับ) เช่น เสื้อวง / เสื้อยืด..." />
@@ -449,6 +613,14 @@
     <button type="button" class="toggle-btn" onclick="toggleExtra()">➕ ใส่รายละเอียดเพิ่ม (สำหรับ / ประเภท / ขนาด / สี / ราคา)</button>
     
     <div id="extraFields" class="extra-fields">
+      <div class="sticky-bar">
+        <label class="sticky-label">
+          <input type="checkbox" id="stickyToggle" checked />
+          <span>📌 จำค่าล่าสุด (สำหรับ / ประเภท / ราคา / ทุน)</span>
+        </label>
+        <button type="button" class="btn-clear-sticky" onclick="clearStickyFields()">ล้างค่า</button>
+      </div>
+
       <div class="field-label">👤 สำหรับ (แตะเลือกหรือพิมพ์เพิ่มเองได้):</div>
       <div class="chips" id="targetChips">
         <button type="button" class="chip" onclick="selectTarget('ชาย', this)">ชาย</button>
@@ -510,9 +682,35 @@
   </div>
 
   <div class="card">
-    <h3 style="margin:0 0 4px 0; font-size:18px;">🔍 ค้นหารายการ</h3>
-    <div style="font-size:12px; color:#64748b; margin-bottom:10px;">💡 แตะที่ชื่อหรือรหัสสินค้าเพื่อดูรายละเอียดและแก้ไขข้อมูลได้</div>
-    <input type="text" id="searchInput" oninput="renderList()" placeholder="พิมพ์รหัส (A-001), ชื่อ, ชาย, เด็กเล็ก หรือ BOX-01..." />
+    <div class="card-header-row">
+      <h3 style="margin:0; font-size:18px;">📊 สรุปสต็อก & ค้นหารายการ</h3>
+      <button type="button" class="btn-refresh" id="refreshBtn" onclick="loadData(true)">🔄 รีเฟรช</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box active-filter" id="filter-all" onclick="setStatusFilter('all')">
+        <div class="stat-label">ทั้งหมด</div>
+        <div class="stat-num num-total" id="countTotal">0</div>
+        <div class="stat-sub" id="valTotal">0฿</div>
+      </div>
+      <div class="stat-box" id="filter-sold" onclick="setStatusFilter('sold')">
+        <div class="stat-label">ขายแล้ว</div>
+        <div class="stat-num num-sold" id="countSold">0</div>
+        <div class="stat-sub" id="valSold">0฿</div>
+      </div>
+      <div class="stat-box" id="filter-remain" onclick="setStatusFilter('remain')">
+        <div class="stat-label">เหลือ</div>
+        <div class="stat-num num-remain" id="countRemain">0</div>
+        <div class="stat-sub" id="valRemain">0฿</div>
+      </div>
+    </div>
+
+    <div class="box-filter-row" id="boxFilterRow">
+      <button type="button" class="box-pill active" data-box="ALL" onclick="setBoxFilter('ALL', this)">ทุกกล่อง</button>
+    </div>
+
+    <div style="font-size:12px; color:#64748b; margin-bottom:8px;">💡 แตะการ์ดหรือปุ่มกล่องเพื่อกรองดู หรือแตะที่รายการเพื่อดู/แก้ไขข้อมูล</div>
+    <input type="text" id="searchInput" oninput="renderList()" placeholder="พิมพ์รหัส, ชื่อ, สี, ขนาด, ยี่ห้อ, กลุ่ม หรือ BOX-01..." />
     <div id="list">กำลังโหลดรายการ...</div>
   </div>
 
@@ -533,12 +731,7 @@
         <div>
           <div class="field-label">โลเคชั่น (รหัสกล่อง)</div>
           <input type="text" id="editLocation" list="locationList" placeholder="เช่น BOX-01" />
-          <datalist id="locationList">
-            <option value="BOX-01">
-            <option value="BOX-02">
-            <option value="BOX-03">
-            <option value="BOX-04">
-          </datalist>
+          <datalist id="locationList"></datalist>
         </div>
 
         <div>
@@ -601,10 +794,13 @@
   <div id="toast">📋 คัดลอกคำโพสต์แล้ว!</div>
 
   <script>
-    // ⚠️ วาง Web App URL ของ Google Apps Script ที่นี่
     const API_URL = 'https://script.google.com/macros/s/AKfycbzIZJrHzlsvDj9ibUlMmgAKz0M8X9SflcNI1_niMPCDRTYWNb0UfkfiCtiFK_2hrtvD/exec';
     const BOX_CAPACITY = 50;
     let stockData = [];
+    let currentFilter = 'all'; // 'all' | 'sold' | 'remain'
+    let currentBoxFilter = 'ALL';
+    let manualBoxes = []; // เก็บกล่องใหม่ที่ผู้ใช้กดสร้างเพิ่มเอง
+    let selectedBoxForNew = ''; // กล่องที่เลือกใช้งานอยู่ปัจจุบัน
 
     const CATEGORIES = [
       'เสื้อยืด',
@@ -633,6 +829,12 @@
       dl.innerHTML = CATEGORIES.map(cat => `<option value="${cat}">`).join('');
     }
 
+    function syncTargetChipHighlight(val) {
+      document.querySelectorAll('#targetChips .chip').forEach(c => {
+        c.classList.toggle('active', c.innerText.trim() === val.trim());
+      });
+    }
+
     function selectTarget(val, btnEl) {
       const input = document.getElementById('target');
       const isAlreadySelected = input.value === val;
@@ -645,16 +847,164 @@
       }
     }
 
-    function updateBoxBanner() {
-      const nextIndex = stockData.length + 1;
-      const boxNum = Math.ceil(nextIndex / BOX_CAPACITY);
-      const boxCode = 'BOX-' + String(boxNum).padStart(2, '0');
-      const countInBox = ((nextIndex - 1) % BOX_CAPACITY) + 1;
+    function clearStickyFields() {
+      ['target', 'category', 'price', 'cost'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      syncTargetChipHighlight('');
+      showToast('ล้างค่าที่จำไว้แล้ว');
+    }
 
-      document.getElementById('boxStatus').innerHTML = `
-        <span>📦 กล่องถัดไป: <u>${boxCode}</u></span>
-        <span>ชิ้นที่ ${countInBox} / ${BOX_CAPACITY}</span>
-      `;
+    function normalizeBoxCode(rawVal, fallbackRow) {
+      const trimmed = String(rawVal || '').trim();
+      if (!trimmed) return getFallbackBox(fallbackRow);
+
+      const boxMatch = trimmed.match(/^box[\s\-_]*(\d+)$/i);
+      if (boxMatch) {
+        return 'BOX-' + String(parseInt(boxMatch[1], 10)).padStart(2, '0');
+      }
+      if (/^\d+$/.test(trimmed)) {
+        return 'BOX-' + String(parseInt(trimmed, 10)).padStart(2, '0');
+      }
+      return trimmed;
+    }
+
+    function getAllKnownBoxes() {
+      const boxSet = new Set(['BOX-01', ...manualBoxes]);
+      stockData.forEach(item => {
+        const boxCode = normalizeBoxCode(item.location, item.row);
+        if (boxCode) boxSet.add(boxCode);
+      });
+      return Array.from(boxSet).sort();
+    }
+
+    function getBoxItemCounts(boxCode) {
+      const inBox = stockData.filter(item => normalizeBoxCode(item.location, item.row) === boxCode);
+      const remain = inBox.filter(item => item.status !== 'ขายแล้ว').length;
+      return { total: inBox.length, remain: remain };
+    }
+
+    function updateBoxSelectorUI() {
+      const boxes = getAllKnownBoxes();
+      const select = document.getElementById('activeBoxSelect');
+
+      if (!selectedBoxForNew || !boxes.includes(selectedBoxForNew)) {
+        selectedBoxForNew = boxes[boxes.length - 1] || 'BOX-01';
+      }
+
+      select.innerHTML = boxes.map(box => {
+        const counts = getBoxItemCounts(box);
+        return `<option value="${box}">📦 ${box} (เหลือ ${counts.remain} / ${counts.total})</option>`;
+      }).join('');
+
+      select.value = selectedBoxForNew;
+
+      const editLocList = document.getElementById('locationList');
+      if (editLocList) {
+        editLocList.innerHTML = boxes.map(b => `<option value="${b}">`).join('');
+      }
+
+      updateSelectedBoxInfo();
+    }
+
+    function updateSelectedBoxInfo() {
+      const counts = getBoxItemCounts(selectedBoxForNew);
+      document.getElementById('selectedBoxCountInfo').innerText = `ในกล่องนี้มี ${counts.remain} ชิ้น`;
+    }
+
+    function onSelectBoxChange() {
+      selectedBoxForNew = document.getElementById('activeBoxSelect').value;
+      updateSelectedBoxInfo();
+    }
+
+    function createNewBox() {
+      const boxes = getAllKnownBoxes();
+      let maxNum = 0;
+      boxes.forEach(b => {
+        const m = b.match(/^BOX-(\d+)$/i);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      const nextBox = 'BOX-' + String(maxNum + 1).padStart(2, '0');
+      if (!manualBoxes.includes(nextBox)) {
+        manualBoxes.push(nextBox);
+      }
+      selectedBoxForNew = nextBox;
+      updateBoxSelectorUI();
+      showToast(`📦 สร้างและเลือก ${nextBox} แล้ว`);
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('th-TH') + '฿';
+    }
+
+    function refreshAllViews() {
+      updateBoxSelectorUI();
+      updateSummaryCounts();
+      renderBoxFilters();
+      renderList();
+    }
+
+    function updateSummaryCounts() {
+      const total = stockData.length;
+      const soldItems = stockData.filter(item => item.status === 'ขายแล้ว');
+      const remainItems = stockData.filter(item => item.status !== 'ขายแล้ว');
+
+      const sumAll = stockData.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+      const sumSold = soldItems.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+      const sumRemain = remainItems.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+
+      document.getElementById('countTotal').innerText = total;
+      document.getElementById('countSold').innerText = soldItems.length;
+      document.getElementById('countRemain').innerText = remainItems.length;
+
+      document.getElementById('valTotal').innerText = formatMoney(sumAll);
+      document.getElementById('valSold').innerText = formatMoney(sumSold);
+      document.getElementById('valRemain').innerText = formatMoney(sumRemain);
+    }
+
+    function renderBoxFilters() {
+      const boxes = new Set();
+      stockData.forEach(item => {
+        const boxCode = normalizeBoxCode(item.location, item.row);
+        if (boxCode) boxes.add(boxCode);
+      });
+
+      const sortedBoxes = Array.from(boxes).sort();
+      if (currentBoxFilter !== 'ALL' && !sortedBoxes.includes(currentBoxFilter)) {
+        currentBoxFilter = 'ALL';
+      }
+
+      const container = document.getElementById('boxFilterRow');
+      const pills = [
+        `<button type="button" class="box-pill ${currentBoxFilter === 'ALL' ? 'active' : ''}" onclick="setBoxFilter('ALL', this)">ทุกกล่อง</button>`,
+        ...sortedBoxes.map(box => `
+          <button type="button" class="box-pill ${currentBoxFilter === box ? 'active' : ''}" onclick="setBoxFilter('${box.replace(/'/g, "\\'")}', this)">📦 ${box}</button>
+        `)
+      ];
+      container.innerHTML = pills.join('');
+    }
+
+    function setBoxFilter(boxName, btnEl) {
+      currentBoxFilter = boxName;
+      document.querySelectorAll('#boxFilterRow .box-pill').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderList();
+    }
+
+    function setStatusFilter(filterType) {
+      currentFilter = filterType;
+      ['all', 'sold', 'remain'].forEach(type => {
+        const el = document.getElementById('filter-' + type);
+        if (type === filterType) {
+          el.classList.add('active-filter');
+        } else {
+          el.classList.remove('active-filter');
+        }
+      });
+      renderList();
     }
 
     function toggleExtra() {
@@ -669,14 +1019,18 @@
       setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 2000);
     }
 
-    async function loadData() {
+    async function loadData(showNotice = false) {
+      const rBtn = document.getElementById('refreshBtn');
+      if (rBtn) rBtn.disabled = true;
       try {
         const res = await fetch(API_URL);
         stockData = await res.json();
-        updateBoxBanner();
-        renderList();
+        refreshAllViews();
+        if (showNotice) showToast('🔄 ซิงก์ข้อมูลล่าสุดแล้ว');
       } catch (err) {
-        document.getElementById('list').innerText = 'โหลดข้อมูลไม่สำเร็จ เช็ก API_URL อีกครั้งครับ';
+        document.getElementById('list').innerText = 'โหลดข้อมูลไม่สำเร็จ เช็กการเชื่อมต่อหรือ Deploy อีกครั้งครับ';
+      } finally {
+        if (rBtn) rBtn.disabled = false;
       }
     }
 
@@ -688,8 +1042,12 @@
       btn.disabled = true;
       btn.innerText = 'กำลังบันทึก...';
 
+      const keepSticky = document.getElementById('stickyToggle').checked;
+      const targetBox = document.getElementById('activeBoxSelect').value || selectedBoxForNew || 'BOX-01';
+
       const payload = {
         action: 'add',
+        location: targetBox,
         name: name,
         target: document.getElementById('target').value.trim(),
         category: document.getElementById('category').value.trim(),
@@ -701,22 +1059,33 @@
         note: document.getElementById('note').value.trim()
       };
 
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-      const result = await res.json();
-
-      if (result.success) {
-        document.getElementById('resultMsg').innerText = `✅ รหัส ${result.code} • เก็บที่ ${result.box}`;
-        ['name','target','category','size','color','brand','price','cost','note'].forEach(id => {
-          document.getElementById(id).value = '';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
         });
-        document.querySelectorAll('#targetChips .chip').forEach(c => c.classList.remove('active'));
-        await loadData();
+        const result = await res.json();
+
+        if (result.success) {
+          document.getElementById('resultMsg').innerText = `✅ รหัส ${result.code} • เก็บลง ${targetBox}`;
+          const clearIds = keepSticky
+            ? ['name', 'size', 'color', 'brand', 'note']
+            : ['name', 'target', 'category', 'size', 'color', 'brand', 'price', 'cost', 'note'];
+
+          clearIds.forEach(id => {
+            document.getElementById(id).value = '';
+          });
+          if (!keepSticky) {
+            syncTargetChipHighlight('');
+          }
+          await loadData(false);
+        }
+      } catch (err) {
+        alert('บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้งครับ');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'บันทึก & ออกรหัสสินค้า';
       }
-      btn.disabled = false;
-      btn.innerText = 'บันทึก & ออกรหัสสินค้า';
     }
 
     function openEditModal(row) {
@@ -726,7 +1095,7 @@
       document.getElementById('editRow').value = item.row;
       document.getElementById('editCodeTitle').innerText = `[${item.code}]`;
       document.getElementById('editName').value = item.name || '';
-      document.getElementById('editLocation').value = item.location || getFallbackBox(item.row);
+      document.getElementById('editLocation').value = normalizeBoxCode(item.location, item.row);
       document.getElementById('editStatus').value = item.status || 'พร้อมขาย';
       document.getElementById('editTarget').value = item.target || '';
       document.getElementById('editCategory').value = item.category || '';
@@ -758,11 +1127,15 @@
       btn.disabled = true;
       btn.innerText = 'กำลังบันทึก...';
 
+      const rowNum = Number(document.getElementById('editRow').value);
+      const formattedLoc = normalizeBoxCode(document.getElementById('editLocation').value, rowNum);
+      const costVal = document.getElementById('editCost').value.trim();
+
       const payload = {
         action: 'update',
-        row: Number(document.getElementById('editRow').value),
+        row: rowNum,
         name: name,
-        location: document.getElementById('editLocation').value.trim(),
+        location: formattedLoc,
         status: document.getElementById('editStatus').value,
         target: document.getElementById('editTarget').value.trim(),
         category: document.getElementById('editCategory').value.trim(),
@@ -770,32 +1143,68 @@
         size: document.getElementById('editSize').value.trim(),
         brand: document.getElementById('editBrand').value.trim(),
         price: document.getElementById('editPrice').value.trim(),
-        cost: document.getElementById('editCost').value.trim(),
+        cost: costVal,
         note: document.getElementById('editNote').value.trim()
       };
 
-      await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
+      const targetItem = stockData.find(x => x.row === rowNum);
+      if (targetItem) {
+        Object.assign(targetItem, {
+          name: payload.name,
+          location: payload.location,
+          status: payload.status,
+          target: payload.target,
+          category: payload.category,
+          color: payload.color,
+          size: payload.size,
+          brand: payload.brand,
+          price: payload.price,
+          cost: payload.cost,
+          totalCost: payload.cost,
+          note: payload.note
+        });
+        refreshAllViews();
+      }
 
-      btn.disabled = false;
-      btn.innerText = '💾 บันทึก';
       closeEditModal();
-      showToast('💾 บันทึกการแก้ไขเรียบร้อยแล้ว');
-      await loadData();
+      showToast('💾 บันทึกการแก้ไขแล้ว');
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        await loadData(false);
+      } catch (err) {
+        showToast('⚠️ ส่งข้อมูลไม่ครบ กดรีเฟรชเพื่อตรวจเช็ก');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '💾 บันทึก';
+      }
+    }
+
+    async function performDelete(rowNum, code) {
+      const previousData = [...stockData];
+      stockData = stockData.filter(x => x.row !== rowNum);
+      refreshAllViews();
+      showToast(`🗑️ ลบรายการ ${code} แล้ว`);
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'delete', row: rowNum })
+        });
+        await loadData(false);
+      } catch (err) {
+        stockData = previousData;
+        refreshAllViews();
+        alert('ลบไม่สำเร็จ กรุณาลองใหม่อีกครั้งครับ');
+      }
     }
 
     async function deleteItem(row, code, name) {
       if (!confirm(`ยืนยันลบรายการ [${code}] ${name || ''} ออกจากสต็อก?`)) return;
-
-      await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'delete', row: Number(row) })
-      });
-
-      showToast(`🗑️ ลบรายการ ${code} แล้ว`);
-      await loadData();
+      await performDelete(Number(row), code);
     }
 
     async function deleteFromModal() {
@@ -804,16 +1213,8 @@
       const name = document.getElementById('editName').value.trim();
       if (!confirm(`ยืนยันลบรายการ [${code}] ${name} ออกจากสต็อก?`)) return;
 
-      const delBtn = document.getElementById('modalDelBtn');
-      delBtn.disabled = true;
-      await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'delete', row: row })
-      });
-      delBtn.disabled = false;
       closeEditModal();
-      showToast(`🗑️ ลบรายการ ${code} แล้ว`);
-      await loadData();
+      await performDelete(row, code);
     }
 
     function copyPost(row) {
@@ -855,11 +1256,26 @@
 
     async function markSold(row) {
       if (!confirm('ยืนยันเปลี่ยนสถานะเป็น "ขายแล้ว"?')) return;
-      await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'sell', row: row })
-      });
-      loadData();
+
+      const previousData = stockData.map(x => ({ ...x }));
+      const targetItem = stockData.find(x => x.row === row);
+      if (targetItem) {
+        targetItem.status = 'ขายแล้ว';
+        refreshAllViews();
+      }
+      showToast('✅ อัปเดตสถานะเป็นขายแล้ว');
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'sell', row: row })
+        });
+        await loadData(false);
+      } catch (err) {
+        stockData = previousData;
+        refreshAllViews();
+        alert('อัปเดตสถานะไม่สำเร็จ กรุณาลองใหม่อีกครั้งครับ');
+      }
     }
 
     function getFallbackBox(row) {
@@ -868,19 +1284,38 @@
     }
 
     function renderBadge(loc, row) {
-      const boxCode = String(loc || '').trim() || getFallbackBox(row);
+      const boxCode = normalizeBoxCode(loc, row);
       return `<span class="badge-box">📦 ${boxCode}</span>`;
     }
 
     function renderList() {
-      const kw = document.getElementById('searchInput').value.toLowerCase();
-      const filtered = stockData.filter(item => 
-        String(item.code).toLowerCase().includes(kw) || 
-        String(item.name).toLowerCase().includes(kw) ||
-        String(item.location).toLowerCase().includes(kw) ||
-        String(item.category).toLowerCase().includes(kw) ||
-        String(item.target).toLowerCase().includes(kw)
-      ).reverse();
+      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+      const keywords = kw ? kw.split(/\s+/) : [];
+
+      const filtered = stockData.filter(item => {
+        const isSold = item.status === 'ขายแล้ว';
+        if (currentFilter === 'sold' && !isSold) return false;
+        if (currentFilter === 'remain' && isSold) return false;
+
+        const boxCode = normalizeBoxCode(item.location, item.row);
+        if (currentBoxFilter !== 'ALL' && boxCode !== currentBoxFilter) return false;
+
+        if (keywords.length === 0) return true;
+
+        const searchableText = [
+          item.code,
+          item.name,
+          boxCode,
+          item.category,
+          item.target,
+          item.color,
+          item.size,
+          item.brand,
+          item.note
+        ].map(v => String(v || '').toLowerCase()).join(' ');
+
+        return keywords.every(word => searchableText.includes(word));
+      }).reverse();
 
       if (filtered.length === 0) {
         document.getElementById('list').innerHTML = '<div style="color:#888; text-align:center; padding:12px;">ไม่พบรายการสินค้า</div>';
@@ -917,7 +1352,8 @@
     }
 
     initCategoryList();
-    loadData();
+    updateBoxSelectorUI();
+    loadData(false);
   </script>
 </body>
 </html>
